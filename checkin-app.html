@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#0f1a0f"/>
+<title>เช็คอิน</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --green:#22c55e;
+  --green-dim:rgba(34,197,94,0.12);
+  --green-border:rgba(34,197,94,0.3);
+  --bg:#0a0f0a;
+  --surface:#111811;
+  --card:#161e16;
+  --border:#1f2d1f;
+  --text:#e8f5e8;
+  --muted:#5a7a5a;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+}
+html,body{
+  min-height:100%;background:var(--bg);
+  color:var(--text);font-family:'Sarabun',sans-serif;
+  font-size:16px;
+}
+
+/* ── SETUP SCREEN ── */
+#setup{
+  min-height:100vh;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  padding:32px 24px;
+  text-align:center;
+}
+.setup-icon{font-size:56px;margin-bottom:16px;}
+.setup-title{
+  font-size:26px;font-weight:700;margin-bottom:8px;
+  letter-spacing:-0.5px;
+}
+.setup-sub{font-size:14px;color:var(--muted);margin-bottom:40px;line-height:1.6;}
+.setup-input{
+  width:100%;max-width:320px;
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:14px;
+  padding:16px 18px;
+  color:var(--text);font-family:'Sarabun',sans-serif;
+  font-size:18px;font-weight:600;
+  outline:none;text-align:center;
+  transition:.2s;margin-bottom:16px;
+}
+.setup-input:focus{border-color:var(--green);}
+.setup-input::placeholder{color:var(--muted);font-weight:400;}
+.btn-start{
+  width:100%;max-width:320px;
+  background:var(--green);color:#000;
+  border:none;border-radius:14px;
+  padding:17px;font-family:'Sarabun',sans-serif;
+  font-size:17px;font-weight:700;cursor:pointer;
+  transition:.15s;box-shadow:0 4px 24px rgba(34,197,94,0.25);
+}
+.btn-start:active{transform:scale(0.97);}
+
+/* ── MAIN APP ── */
+#app{display:none;min-height:100vh;}
+
+/* Header */
+.header{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:10;
+}
+.header-left{}
+.header-greeting{font-size:12px;color:var(--muted);}
+.header-name{font-size:17px;font-weight:700;}
+.btn-change-name{
+  background:none;border:1px solid var(--border);
+  color:var(--muted);border-radius:8px;
+  padding:6px 12px;font-size:12px;
+  cursor:pointer;font-family:'Sarabun',sans-serif;
+  transition:.15s;
+}
+.btn-change-name:active{background:var(--border);}
+
+/* Form */
+.form-wrap{padding:20px 16px;max-width:480px;margin:0 auto;}
+
+/* Step */
+.step{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;margin-bottom:14px;
+  overflow:hidden;transition:.2s;
+}
+.step-header{
+  display:flex;align-items:center;gap:12px;
+  padding:16px;
+}
+.step-num{
+  width:32px;height:32px;border-radius:50%;
+  background:var(--border);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0;
+  transition:.2s;
+}
+.step.done .step-num{background:var(--green);color:#000;}
+.step.active .step-num{background:var(--green-dim);color:var(--green);border:1.5px solid var(--green);}
+.step-label{font-size:15px;font-weight:600;}
+.step-val{font-size:13px;color:var(--green);margin-top:2px;}
+.step-body{padding:0 16px 16px;}
+
+/* Customer input */
+.customer-input{
+  width:100%;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;
+  padding:14px 16px;color:var(--text);
+  font-family:'Sarabun',sans-serif;font-size:16px;
+  outline:none;transition:.2s;
+}
+.customer-input:focus{border-color:var(--green);}
+.customer-input::placeholder{color:var(--muted);}
+
+/* Photo */
+.photo-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.photo-thumb{
+  aspect-ratio:1;border-radius:10px;
+  background:var(--surface);border:1.5px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;overflow:hidden;position:relative;
+  transition:.15s;
+}
+.photo-thumb:active{background:var(--border);}
+.photo-thumb img{width:100%;height:100%;object-fit:cover;}
+.photo-thumb .x{
+  position:absolute;top:4px;right:4px;
+  background:rgba(0,0,0,0.7);color:#fff;
+  border:none;border-radius:50%;
+  width:22px;height:22px;font-size:13px;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.add-photo-slot{font-size:26px;color:var(--muted);}
+
+/* GPS */
+.gps-box{
+  background:var(--surface);border:1.5px solid var(--border);
+  border-radius:12px;padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.gps-info{flex:1;font-size:13px;line-height:1.5;}
+.gps-coords{font-size:12px;color:var(--green);font-family:monospace;word-break:break-all;}
+.gps-err{font-size:12px;color:var(--danger);}
+.gps-pending{font-size:12px;color:var(--muted);}
+.btn-gps{
+  background:var(--green-dim);border:1px solid var(--green-border);
+  color:var(--green);border-radius:10px;
+  padding:10px 16px;font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  font-family:'Sarabun',sans-serif;transition:.15s;flex-shrink:0;
+}
+.btn-gps:active{background:rgba(34,197,94,0.2);}
+.btn-gps:disabled{opacity:0.5;cursor:not-allowed;}
+
+/* Note (optional) */
+.note-input{
+  width:100%;background:var(--surface);
+  border:1.5px solid var(--border);border-radius:12px;
+  padding:14px 16px;color:var(--text);
+  font-family:'Sarabun',sans-serif;font-size:15px;
+  outline:none;resize:none;min-height:72px;transition:.2s;
+}
+.note-input:focus{border-color:var(--green);}
+.note-input::placeholder{color:var(--muted);}
+
+/* Submit */
+.btn-submit{
+  width:100%;background:var(--green);color:#000;
+  border:none;border-radius:16px;padding:19px;
+  font-family:'Sarabun',sans-serif;font-size:18px;font-weight:700;
+  cursor:pointer;transition:.2s;
+  box-shadow:0 4px 24px rgba(34,197,94,0.3);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  margin-top:8px;
+}
+.btn-submit:active{transform:scale(0.98);}
+.btn-submit:disabled{background:var(--muted);box-shadow:none;cursor:not-allowed;}
+
+/* Success screen */
+#success{
+  display:none;min-height:100vh;
+  align-items:center;justify-content:center;
+  flex-direction:column;padding:32px 24px;text-align:center;
+}
+.success-icon{font-size:72px;margin-bottom:16px;animation:pop .4s cubic-bezier(.34,1.56,.64,1);}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.success-title{font-size:24px;font-weight:700;margin-bottom:8px;}
+.success-sub{font-size:14px;color:var(--muted);margin-bottom:8px;line-height:1.6;}
+.success-detail{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:14px;padding:16px 20px;
+  margin:20px 0 28px;width:100%;max-width:360px;
+  text-align:left;font-size:14px;line-height:2;
+}
+.success-detail span{color:var(--muted);}
+.btn-again{
+  width:100%;max-width:320px;
+  background:var(--green);color:#000;
+  border:none;border-radius:14px;padding:17px;
+  font-family:'Sarabun',sans-serif;font-size:17px;font-weight:700;
+  cursor:pointer;box-shadow:0 4px 24px rgba(34,197,94,0.25);
+  transition:.15s;
+}
+.btn-again:active{transform:scale(0.97);}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:32px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--card);border:1px solid var(--border);
+  color:var(--text);border-radius:40px;
+  padding:12px 24px;font-size:14px;font-weight:600;
+  z-index:999;transition:.3s cubic-bezier(.34,1.56,.64,1);
+  white-space:nowrap;box-shadow:0 8px 32px rgba(0,0,0,0.4);
+}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.ok{border-color:var(--green);color:var(--green);}
+.toast.err{border-color:var(--danger);color:var(--danger);}
+
+/* Loading overlay */
+#loading{
+  display:none;position:fixed;inset:0;
+  background:rgba(10,15,10,0.85);
+  z-index:500;flex-direction:column;
+  align-items:center;justify-content:center;gap:16px;
+}
+.spinner{
+  width:44px;height:44px;
+  border:3px solid var(--border);border-top-color:var(--green);
+  border-radius:50%;animation:spin .7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-text{font-size:14px;color:var(--muted);}
+
+/* Config notice */
+.config-notice{
+  background:rgba(245,158,11,0.1);
+  border:1px solid rgba(245,158,11,0.3);
+  border-radius:12px;padding:12px 16px;
+  font-size:12px;color:var(--warn);
+  margin-bottom:16px;line-height:1.6;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══ -->
+<div id="setup">
+  <div class="setup-icon">📍</div>
+  <div class="setup-title">เช็คอินลูกค้า</div>
+  <div class="setup-sub">ใส่ชื่อของคุณครั้งเดียว<br/>แล้วเริ่มใช้งานได้เลย</div>
+  <input class="setup-input" id="setup-name" type="text" placeholder="ชื่อ-นามสกุล"
+    autocomplete="name" onkeydown="if(event.key==='Enter')startApp()"/>
+  <button class="btn-start" onclick="startApp()">เริ่มใช้งาน →</button>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <div class="header">
+    <div class="header-left">
+      <div class="header-greeting">สวัสดี 👋</div>
+      <div class="header-name" id="header-name"></div>
+    </div>
+    <button class="btn-change-name" onclick="changeName()">เปลี่ยนชื่อ</button>
+  </div>
+
+  <div class="form-wrap">
+
+    <!-- Config notice (shown if SCRIPT_URL not set) -->
+    <div class="config-notice" id="config-notice" style="display:none;">
+      ⚠️ ยังไม่ได้ตั้งค่า Google Sheet URL — ดูคู่มือใน <strong>SETUP.md</strong>
+    </div>
+
+    <!-- Step 1: ชื่อร้าน -->
+    <div class="step active" id="step1">
+      <div class="step-header">
+        <div class="step-num">1</div>
+        <div>
+          <div class="step-label">ชื่อร้านค้า / ลูกค้า</div>
+          <div class="step-val" id="s1-val" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="step-body" id="step1-body">
+        <input class="customer-input" id="input-customer"
+          placeholder="เช่น ร้านสมบูรณ์เภสัช, คุณสมชาย..."
+          oninput="onCustomerInput()" autocomplete="off"/>
+      </div>
+    </div>
+
+    <!-- Step 2: ภาพถ่าย -->
+    <div class="step" id="step2">
+      <div class="step-header">
+        <div class="step-num">2</div>
+        <div>
+          <div class="step-label">ถ่ายภาพสถานที่</div>
+          <div class="step-val" id="s2-val" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="step-body" id="step2-body">
+        <div class="photo-grid" id="photo-grid">
+          <div class="photo-thumb" onclick="pickPhoto()">
+            <div class="add-photo-slot">📷</div>
+          </div>
+        </div>
+        <input type="file" id="photo-file" accept="image/*" capture="environment"
+          style="display:none;" onchange="onPhotoSelected(this)"/>
+      </div>
+    </div>
+
+    <!-- Step 3: GPS -->
+    <div class="step" id="step3">
+      <div class="step-header">
+        <div class="step-num">3</div>
+        <div>
+          <div class="step-label">ส่ง Location GPS</div>
+          <div class="step-val" id="s3-val" style="display:none;"></div>
+        </div>
+      </div>
+      <div class="step-body" id="step3-body">
+        <div class="gps-box">
+          <div class="gps-info">
+            <div id="gps-text" class="gps-pending">กดปุ่มเพื่อดึงพิกัดปัจจุบัน</div>
+          </div>
+          <button class="btn-gps" id="btn-gps" onclick="getGPS()">📍 ดึงพิกัด</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Note (optional) -->
+    <div class="step" id="step-note">
+      <div class="step-header">
+        <div class="step-num" style="font-size:16px;">✏️</div>
+        <div><div class="step-label">บันทึกเพิ่มเติม <span style="color:var(--muted);font-weight:400;font-size:13px;">(ไม่บังคับ)</span></div></div>
+      </div>
+      <div class="step-body">
+        <textarea class="note-input" id="input-note" placeholder="เช่น สนใจสินค้า X, นัดติดตามสัปดาห์หน้า..."></textarea>
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button class="btn-submit" id="btn-submit" onclick="submitCheckin()" disabled>
+      <span>📤</span> บันทึกลง Google Sheet
+    </button>
+
+  </div>
+</div>
+
+<!-- ══ SUCCESS ══ -->
+<div id="success" style="display:none;flex-direction:column;">
+  <div class="success-icon">✅</div>
+  <div class="success-title">บันทึกสำเร็จ!</div>
+  <div class="success-sub">ข้อมูลถูกส่งไปยัง Google Sheet แล้ว</div>
+  <div class="success-detail" id="success-detail"></div>
+  <button class="btn-again" onclick="resetForm()">+ เช็คอินรายการใหม่</button>
+</div>
+
+<!-- ══ LOADING ══ -->
+<div id="loading" style="display:flex;display:none;">
+  <div class="spinner"></div>
+  <div class="loading-text">กำลังส่งข้อมูล...</div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════
+//  ⚙️  ตั้งค่า Google Apps Script URL ตรงนี้
+//  วางลิงก์ Web App URL จาก Google Apps Script
+// ════════════════════════════════
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxocP2AkF0w2LXqvbPLyJjuLeZ1s6Vgfp1XxK9wEsTO5tVf5s-Vgke_VYTDzDDv1g1v7Q/exec';
+// ════════════════════════════════
+
+let myName = '';
+let photos = [];       // array of base64 strings
+let gpsData = null;    // { lat, lng, acc }
+
+// ── SETUP ──
+function startApp() {
+  const name = document.getElementById('setup-name').value.trim();
+  if (!name) { showToast('กรุณาใส่ชื่อของคุณ', 'err'); return; }
+  myName = name;
+  localStorage.setItem('checkin_name', name);
+  showApp();
+}
+
+function showApp() {
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('success').style.display = 'none';
+  document.getElementById('header-name').textContent = myName;
+  if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+    document.getElementById('config-notice').style.display = 'block';
+  }
+  resetForm();
+}
+
+function changeName() {
+  if (!confirm('เปลี่ยนชื่อ?')) return;
+  localStorage.removeItem('checkin_name');
+  document.getElementById('setup').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('setup-name').value = myName;
+}
+
+// ── STEP HELPERS ──
+function markDone(stepEl, valEl, text) {
+  stepEl.classList.remove('active');
+  stepEl.classList.add('done');
+  valEl.textContent = text;
+  valEl.style.display = 'block';
+}
+function markActive(stepEl) {
+  stepEl.classList.add('active');
+}
+
+// ── STEP 1: Customer ──
+function onCustomerInput() {
+  const val = document.getElementById('input-customer').value.trim();
+  if (val) {
+    markDone(document.getElementById('step1'),
+             document.getElementById('s1-val'), '✓ ' + val);
+    markActive(document.getElementById('step2'));
+  }
+  checkReady();
+}
+
+// ── STEP 2: Photo ──
+function pickPhoto() { document.getElementById('photo-file').click(); }
+
+function onPhotoSelected(input) {
+  const files = Array.from(input.files);
+  files.forEach(file => {
+    const r = new FileReader();
+    r.onload = e => {
+      photos.push(e.target.result);
+      renderPhotos();
+      if (photos.length === 1) {
+        markDone(document.getElementById('step2'),
+                 document.getElementById('s2-val'), `✓ ${photos.length} ภาพ`);
+        markActive(document.getElementById('step3'));
+      } else {
+        document.getElementById('s2-val').textContent = `✓ ${photos.length} ภาพ`;
+      }
+      checkReady();
+    };
+    r.readAsDataURL(file);
+  });
+  input.value = '';
+}
+
+function removePhoto(i) {
+  photos.splice(i, 1);
+  renderPhotos();
+  if (photos.length === 0) {
+    document.getElementById('step2').classList.remove('done');
+    document.getElementById('s2-val').style.display = 'none';
+  } else {
+    document.getElementById('s2-val').textContent = `✓ ${photos.length} ภาพ`;
+  }
+  checkReady();
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photo-grid');
+  let html = photos.map((src, i) =>
+    `<div class="photo-thumb">
+      <img src="${src}" alt=""/>
+      <button class="x" onclick="removePhoto(${i})">✕</button>
+    </div>`
+  ).join('');
+  if (photos.length < 4) {
+    html += `<div class="photo-thumb" onclick="pickPhoto()">
+      <div class="add-photo-slot">📷</div>
+    </div>`;
+  }
+  grid.innerHTML = html;
+}
+
+// ── STEP 3: GPS ──
+function getGPS() {
+  const btn = document.getElementById('btn-gps');
+  const txt = document.getElementById('gps-text');
+  btn.disabled = true;
+  btn.textContent = '⏳';
+  txt.className = 'gps-pending';
+  txt.textContent = 'กำลังดึงพิกัด...';
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      gpsData = {
+        lat: pos.coords.latitude,
+        lng: pos.coords.longitude,
+        acc: Math.round(pos.coords.accuracy)
+      };
+      txt.className = 'gps-coords';
+      txt.innerHTML = `📍 ${gpsData.lat.toFixed(5)}, ${gpsData.lng.toFixed(5)}<br/>
+        <span style="color:var(--muted);font-family:sans-serif;">±${gpsData.acc}m</span>`;
+      btn.textContent = '✅ ได้แล้ว';
+      btn.disabled = false;
+      markDone(document.getElementById('step3'),
+               document.getElementById('s3-val'), '✓ ได้พิกัดแล้ว');
+      checkReady();
+    },
+    err => {
+      txt.className = 'gps-err';
+      txt.textContent = '❌ ' + (err.code === 1 ? 'กรุณาอนุญาต Location' : err.message);
+      btn.textContent = '🔄 ลองใหม่';
+      btn.disabled = false;
+    },
+    { enableHighAccuracy: true, timeout: 12000 }
+  );
+}
+
+// ── CHECK READY ──
+function checkReady() {
+  const customer = document.getElementById('input-customer').value.trim();
+  const ready = customer && photos.length > 0 && gpsData;
+  document.getElementById('btn-submit').disabled = !ready;
+}
+
+// ── SUBMIT ──
+async function submitCheckin() {
+  const customer = document.getElementById('input-customer').value.trim();
+  const note = document.getElementById('input-note').value.trim();
+
+  if (!customer || !photos.length || !gpsData) {
+    showToast('กรอกข้อมูลให้ครบ 3 ขั้นตอน', 'err');
+    return;
+  }
+
+  showLoading(true);
+
+  const payload = {
+    salesperson: myName,
+    customer,
+    note,
+    lat: gpsData.lat,
+    lng: gpsData.lng,
+    accuracy: gpsData.acc,
+    timestamp: new Date().toLocaleString('th-TH', {
+      year: 'numeric', month: 'long', day: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
+    }),
+    mapsLink: `https://maps.google.com/?q=${gpsData.lat},${gpsData.lng}`,
+    photos: photos  // base64 array
+  };
+
+  try {
+    if (SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
+      // Demo mode: simulate success
+      await new Promise(r => setTimeout(r, 1200));
+      showSuccess(payload);
+      return;
+    }
+
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (json.status === 'ok') {
+      showSuccess(payload);
+    } else {
+      throw new Error(json.message || 'เกิดข้อผิดพลาด');
+    }
+  } catch (e) {
+    showLoading(false);
+    showToast('❌ ส่งไม่สำเร็จ: ' + e.message, 'err');
+  }
+}
+
+function showSuccess(data) {
+  showLoading(false);
+  document.getElementById('app').style.display = 'none';
+  const s = document.getElementById('success');
+  s.style.display = 'flex';
+  document.getElementById('success-detail').innerHTML = `
+    <span>พนักงาน</span> ${data.salesperson}<br/>
+    <span>ลูกค้า</span> ${data.customer}<br/>
+    <span>เวลา</span> ${data.timestamp}<br/>
+    <span>GPS</span> <a href="${data.mapsLink}" target="_blank" style="color:var(--green);">ดูแผนที่ →</a><br/>
+    ${data.note ? `<span>บันทึก</span> ${data.note}` : ''}
+  `;
+}
+
+function resetForm() {
+  photos = [];
+  gpsData = null;
+  document.getElementById('input-customer').value = '';
+  document.getElementById('input-note').value = '';
+  document.getElementById('gps-text').className = 'gps-pending';
+  document.getElementById('gps-text').textContent = 'กดปุ่มเพื่อดึงพิกัดปัจจุบัน';
+  document.getElementById('btn-gps').textContent = '📍 ดึงพิกัด';
+  document.getElementById('btn-gps').disabled = false;
+  document.getElementById('btn-submit').disabled = true;
+  renderPhotos();
+  ['step1','step2','step3'].forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('done','active');
+  });
+  document.getElementById('s1-val').style.display = 'none';
+  document.getElementById('s2-val').style.display = 'none';
+  document.getElementById('s3-val').style.display = 'none';
+  document.getElementById('step1').classList.add('active');
+  document.getElementById('success').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  window.scrollTo(0,0);
+}
+
+// ── UTILS ──
+function showLoading(show) {
+  document.getElementById('loading').style.display = show ? 'flex' : 'none';
+}
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── INIT ──
+const saved = localStorage.getItem('checkin_name');
+if (saved) {
+  myName = saved;
+  showApp();
+} else {
+  document.getElementById('setup').style.display = 'flex';
+}
+</script>
+</body>
+</html>
